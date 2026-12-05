@@ -1,20 +1,5 @@
 /**
- * Modern Vanilla JavaScript Calculator with Square Root (√), Power (^), Parentheses ( ), Pi (π), Factorial (n!), and Reciprocal (1/x)
- * 
- * Features:
- * 1. Object-Oriented Calculator class separating business logic from DOM presentation.
- * 2. Pure arithmetic computation using Shunting-Yard Two-Stack parsing (NO eval / new Function).
- * 3. Square Root: √(x) with implicit multiplication support (e.g. 2√(9) = 6).
- * 4. Power Exponentiation: x ^ y with correct precedence (e.g. 2 + 3 ^ 2 = 11).
- * 5. Nested parentheses: ( ), auto-closing on calculate, implicit multiplication.
- * 6. Standard arithmetic (+, -, ×, ÷), percentage (%), and sign toggle (±).
- * 7. Pi (π): inserts Math.PI with implicit multiplication (keyboard: p).
- * 8. Factorial (n!): computes n! for non-negative integers up to 170 (keyboard: !).
- * 9. Reciprocal (1/x): computes 1 divided by the active number (keyboard: i).
- * 10. Graceful handling of division by zero and invalid inputs (e.g. square root of negative numbers).
- * 11. Calculation History Drawer with persistent memory and one-click value restoration.
- * 12. Light / Dark Theme Switcher with localStorage persistence.
- * 13. Full keyboard event listeners with visual button press feedback.
+ * Modern Vanilla JavaScript Calculator
  */
 
 class Calculator {
@@ -32,9 +17,7 @@ class Calculator {
         this.clear();
     }
 
-    /**
-     * Resets calculator state to defaults.
-     */
+    /* Resets calculator state to defaults.*/
     clear() {
         this.expression = '0';
         this.previousEquation = '';
@@ -42,9 +25,7 @@ class Calculator {
         this.overwrite = false;
     }
 
-    /**
-     * Deletes the most recent character or operator from the expression.
-     */
+    /* Deletes the most recent character or operator from the expression.*/
     delete() {
         if (this.isError) {
             this.clear();
@@ -122,9 +103,7 @@ class Calculator {
         this.expression += number.toString();
     }
 
-    /**
-     * Appends a square root function: √(
-     */
+    //Appends a square root function: √(
     appendSqrt() {
         if (this.isError) {
             this.clear();
@@ -286,9 +265,7 @@ class Calculator {
         this.overwrite = true;
     }
 
-    /**
-     * Computes log base 10 of the current number.
-     */
+    //Computes log base 10 of the current number.
     applyLog() {
         if (this.isError || this.expression === '0') return;
 
@@ -311,16 +288,14 @@ class Calculator {
         this.overwrite = true;
     }
 
-    /**
-     * Toggles between degree and radian angle mode for trig functions.
-     */
+    //Toggles between degree and radian angle mode for trig functions.
+
     toggleAngleMode() {
         this.angleMode = this.angleMode === 'deg' ? 'rad' : 'deg';
     }
 
-    /**
-     * Inserts the mathematical constant π (Pi).
-     */
+    //Inserts the mathematical constant π (Pi).
+
     appendPi() {
         if (this.isError) {
             this.clear();
@@ -348,9 +323,7 @@ class Calculator {
         this.expression += piStr;
     }
 
-    /**
-     * Computes the factorial of the current numeric token (non-negative integers only).
-     */
+    //Computes the factorial of the current numeric token (non-negative integers only).
     factorial() {
         if (this.isError || this.expression === '0') return;
 
@@ -384,9 +357,8 @@ class Calculator {
         this.overwrite = true;
     }
 
-    /**
-     * Computes the reciprocal (1/x) of the current numeric token.
-     */
+    //Computes the reciprocal (1/x) of the current numeric token.
+
     reciprocal() {
         if (this.isError || this.expression === '0') return;
 
@@ -409,9 +381,8 @@ class Calculator {
         this.overwrite = true;
     }
 
-    /**
-     * Toggles the sign (positive/negative) of the active number token.
-     */
+    //Toggles the sign (positive/negative) of the active number token.
+
     toggleSign() {
         if (this.isError || this.expression === '0') return;
 
@@ -426,9 +397,7 @@ class Calculator {
         this.expression = prefix + replacement;
     }
 
-    /**
-     * Computes percentage of the active number token.
-     */
+    //Computes percentage of the active number token.
     percentage() {
         if (this.isError || this.expression === '0') return;
 
@@ -553,9 +522,8 @@ class Calculator {
         return 0;
     }
 
-    /**
-     * Applies a binary arithmetic operator to two operands.
-     */
+    // Applies a binary arithmetic operator to two operands.
+
     applyBinary(op, b, a) {
         switch (op) {
             case '+': return a + b;
@@ -665,9 +633,7 @@ class Calculator {
         return this.roundAccurate(values[0]);
     }
 
-    /**
-     * Computes the current expression, stores history, and updates display.
-     */
+    //Computes the current expression, stores history, and updates display.
     compute() {
         if (this.isError || this.expression === '') return;
 
@@ -709,9 +675,7 @@ class Calculator {
         });
     }
 
-    /**
-     * Records a completed calculation into the history drawer.
-     */
+    // Records a completed calculation into the history drawer.
     recordHistory(equation, result) {
         this.history.unshift({ equation, result });
         if (this.history.length > 25) {
@@ -722,9 +686,8 @@ class Calculator {
         }
     }
 
-    /**
-     * Restores a previously calculated value from history.
-     */
+    // Restores a previously calculated value from history.
+
     restoreValue(result) {
         this.clear();
         this.expression = result;
@@ -732,9 +695,8 @@ class Calculator {
         this.updateDisplay();
     }
 
-    /**
-     * Clears all recorded calculation history.
-     */
+    // Clears all recorded calculation history.
+
     clearHistory() {
         this.history = [];
         if (typeof this.onHistoryUpdate === 'function') {
@@ -742,9 +704,8 @@ class Calculator {
         }
     }
 
-    /**
-     * Updates DOM display elements to mirror current state.
-     */
+    // Updates DOM display elements to mirror current state.
+
     updateDisplay() {
         if (this.isError) {
             this.currentOperandElement.innerText = this.expression;
@@ -759,9 +720,7 @@ class Calculator {
     }
 }
 
-/* ==========================================================================
-   DOM Initialization & Application Wiring
-   ========================================================================== */
+//        DOM Initialization & Application Wiring
 
 document.addEventListener('DOMContentLoaded', () => {
     const previousOperandElement = document.getElementById('previousOperand');

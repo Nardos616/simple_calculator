@@ -1,32 +1,40 @@
-/* ==========================================================================
-   Modern Responsive Calculator Stylesheet (Dark & Light Theme Support)
-   ========================================================================== */
+/*Modern Responsive Calculator Stylesheet (Dark & Light Theme Support)*/
 
 /* 1. Theme Variables & Base Settings */
 :root {
     /* Dark Theme Palette (Default) */
-    --bg-page: #0f172a;           /* Deep slate page background */
-    --bg-calculator: #1e293b;     /* Calculator container surface */
-    --bg-display: #090d16;        /* High-contrast dark display area */
-    --text-primary: #f8fafc;      /* Crisp white text for main numbers */
-    --text-secondary: #94a3b8;    /* Muted slate for previous operand/history */
-    --text-operator: #ffffff;     /* White text for operators */
-    
+    --bg-page: #0f172a;
+    /* Deep slate page background */
+    --bg-calculator: #1e293b;
+    /* Calculator container surface */
+    --bg-display: #090d16;
+    /* High-contrast dark display area */
+    --text-primary: #f8fafc;
+    /* Crisp white text for main numbers */
+    --text-secondary: #94a3b8;
+    /* Muted slate for previous operand/history */
+    --text-operator: #ffffff;
+    /* White text for operators */
+
     /* Button Variants */
-    --btn-num-bg: #334155;        /* Neutral dark slate for digit keys */
+    --btn-num-bg: #334155;
+    /* Neutral dark slate for digit keys */
     --btn-num-hover: #475569;
     --btn-num-active: #1e293b;
 
-    --btn-fn-bg: #475569;         /* Cool gray for utility keys (AC, DEL, %, √, ( )) */
+    --btn-fn-bg: #475569;
+    /* Cool gray for utility keys (AC, DEL, %, √, ( )) */
     --btn-fn-hover: #64748b;
     --btn-fn-active: #334155;
     --btn-fn-text: #f1f5f9;
 
-    --btn-op-bg: #f59e0b;         /* Warm amber for math operators (+, -, ×, ÷, ^) */
+    --btn-op-bg: #f59e0b;
+    /* Warm amber for math operators (+, -, ×, ÷, ^) */
     --btn-op-hover: #d97706;
     --btn-op-active: #b45309;
 
-    --btn-eq-bg: #10b981;         /* Emerald green for equals (=) action */
+    --btn-eq-bg: #10b981;
+    /* Emerald green for equals (=) action */
     --btn-eq-hover: #059669;
     --btn-eq-active: #047857;
 
@@ -78,7 +86,9 @@ body.light-theme {
     --history-item-hover: rgba(0, 0, 0, 0.04);
 }
 
-*, *::before, *::after {
+*,
+*::before,
+*::after {
     box-sizing: border-box;
     margin: 0;
     padding: 0;
@@ -91,7 +101,7 @@ body {
     justify-content: center;
     align-items: center;
     background-color: var(--bg-page);
-    background-image: radial-gradient(circle at 50% 20%, rgba(255,255,255,0.04) 0%, transparent 100%);
+    background-image: radial-gradient(circle at 50% 20%, rgba(255, 255, 255, 0.04) 0%, transparent 100%);
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     color: var(--text-primary);
     padding: 16px;
