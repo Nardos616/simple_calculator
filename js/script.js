@@ -14,6 +14,7 @@ class Calculator {
         this.onHistoryUpdate = onHistoryUpdate;
         this.history = [];
         this.angleMode = 'deg'; // 'deg' | 'rad'
+        this.lastAnswer = null; // stores the most recent successful result
         this.clear();
     }
 
@@ -321,6 +322,29 @@ class Calculator {
         }
 
         this.expression += piStr;
+    }
+
+    // Inserts the last successful result (ANS) into the current expression.
+    insertAns() {
+        if (this.lastAnswer === null) return; // no answer yet — do nothing
+
+        if (this.isError) this.clear();
+
+        const ans = this.lastAnswer;
+
+        if (this.overwrite || this.expression === '0') {
+            this.expression = ans;
+            this.overwrite = false;
+            return;
+        }
+
+        // Implicit multiplication if preceded by a number or closing paren
+        if (/[0-9.)]$/.test(this.expression)) {
+            this.expression += ' × ' + ans;
+            return;
+        }
+
+        this.expression += ans;
     }
 
     //Computes the factorial of the current numeric token (non-negative integers only).
@@ -647,6 +671,7 @@ class Calculator {
 
             this.previousEquation = `${cleanExpr} =`;
             this.recordHistory(cleanExpr, result.toString());
+            this.lastAnswer = result.toString(); // save for ANS
 
             this.expression = result.toString();
             this.overwrite = true;
@@ -890,6 +915,9 @@ document.addEventListener('DOMContentLoaded', () => {
                     break;
                 case 'equals':
                     calculator.compute();
+                    break;
+                case 'ans':
+                    calculator.insertAns();
                     break;
             }
             calculator.updateDisplay();

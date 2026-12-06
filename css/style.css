@@ -417,9 +417,22 @@ body.light-theme .display {
     color: var(--btn-op-hover);
 }
 
-/* Wide zero button spans 2 columns */
-.btn-zero {
-    grid-column: span 2;
+/* ANS button — styled like a function key with a subtle green tint */
+.btn-ans {
+    color: var(--btn-eq-bg);
+    font-weight: 700;
+    font-size: 1rem;
+}
+
+.btn-ans:hover {
+    color: var(--btn-eq-hover);
+}
+
+/* Equals button spans all 4 columns on its own row */
+.btn-equals-wide {
+    grid-column: span 4;
+    font-size: 1.5rem;
+    padding: 14px 0;
 }
 
 /* Math Operator Buttons (+, -, ×, ÷, ^) */

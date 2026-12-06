@@ -106,12 +106,16 @@
                 <button type="button" class="btn btn-number" data-number="3">3</button>
                 <button type="button" class="btn btn-operator" data-operation="+" aria-label="Add">+</button>
 
-                <!-- Row 8: Sign Toggle, Zero (wide), Decimal, Equals -->
+                <!-- Row 8: Sign Toggle, Zero, ANS, Decimal -->
                 <button type="button" class="btn btn-function" data-action="toggle-sign"
                     aria-label="Toggle positive or negative">±</button>
-                <button type="button" class="btn btn-number btn-zero" data-number="0">0</button>
+                <button type="button" class="btn btn-number" data-number="0">0</button>
+                <button type="button" class="btn btn-function btn-ans" data-action="ans"
+                    aria-label="Previous answer">ANS</button>
                 <button type="button" class="btn btn-number" data-action="decimal" aria-label="Decimal point">.</button>
-                <button type="button" class="btn btn-equals" data-action="equals"
+
+                <!-- Row 9: Equals (full width) -->
+                <button type="button" class="btn btn-equals btn-equals-wide" data-action="equals"
                     aria-label="Calculate equals">=</button>
             </div>
         </div>
