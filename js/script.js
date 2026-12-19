@@ -756,9 +756,44 @@ document.addEventListener('DOMContentLoaded', () => {
     const clearHistoryBtn = document.getElementById('clearHistoryBtn');
     const themeToggleBtn = document.getElementById('themeToggleBtn');
     const themeIcon = document.getElementById('themeIcon');
+    const copyResultBtn = document.getElementById('copyResultBtn');
+    const copyFeedback = document.getElementById('copyFeedback');
 
     // 1. Initialize Calculator Instance with History Callback
     const calculator = new Calculator(previousOperandElement, currentOperandElement, renderHistory);
+
+    let copyFeedbackTimeout;
+
+    function showCopyFeedback(message, isError = false) {
+        copyFeedback.textContent = message;
+        copyFeedback.classList.toggle('is-error', isError);
+        copyFeedback.classList.add('is-visible');
+        clearTimeout(copyFeedbackTimeout);
+        copyFeedbackTimeout = setTimeout(() => {
+            copyFeedback.classList.remove('is-visible');
+        }, 1800);
+    }
+
+    copyResultBtn.addEventListener('click', async () => {
+        const result = calculator.expression;
+        if (!calculator.overwrite || calculator.isError || !result.trim() ||
+            !Number.isFinite(Number(result))) {
+            showCopyFeedback('Calculate a valid result first.', true);
+            return;
+        }
+
+        if (!navigator.clipboard || typeof navigator.clipboard.writeText !== 'function') {
+            showCopyFeedback('Clipboard unavailable.', true);
+            return;
+        }
+
+        try {
+            await navigator.clipboard.writeText(result);
+            showCopyFeedback('Copied!');
+        } catch (error) {
+            showCopyFeedback('Copy failed. Check clipboard permissions.', true);
+        }
+    });
 
     // 2. Render History List DOM
     function renderHistory(historyItems) {

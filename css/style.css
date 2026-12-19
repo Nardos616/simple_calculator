@@ -278,6 +278,7 @@ body {
 
 /* 5. Screen / Display Section */
 .display {
+    position: relative;
     background-color: var(--bg-display);
     border-radius: var(--border-radius-disp);
     padding: 18px 20px;
@@ -323,6 +324,48 @@ body.light-theme .display {
 .current-operand.error-state {
     color: #ef4444;
     font-size: 1.4rem;
+}
+
+.copy-result-btn {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text-secondary);
+    cursor: pointer;
+}
+
+.calculator .copy-result-btn:focus-visible {
+    box-shadow: 0 0 0 2px var(--btn-op-bg);
+}
+
+.copy-feedback {
+    position: absolute;
+    top: 18px;
+    left: 46px;
+    color: var(--btn-eq-bg);
+    font-size: 0.75rem;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    white-space: nowrap;
+    transition: opacity 0.15s ease;
+}
+
+.copy-feedback.is-visible {
+    opacity: 1;
+}
+
+.copy-feedback.is-error {
+    color: #ef4444;
 }
 
 /* 6. Keypad Grid Layout (Symmetrical 6 Rows x 4 Columns) */
@@ -488,6 +531,10 @@ body.light-theme .display {
 
 @media (prefers-reduced-motion: reduce) {
     .calculator button {
+        transition: none;
+    }
+
+    .copy-feedback {
         transition: none;
     }
 
