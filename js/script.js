@@ -986,9 +986,18 @@ document.addEventListener('DOMContentLoaded', () => {
         button.addEventListener('click', () => {
             const action = button.getAttribute('data-action');
             switch (action) {
-                case 'clear':
+                case 'clear': {
                     calculator.clear();
+                    // Trigger the clear animation; remove the class once it finishes
+                    const displayEl = currentOperandElement.closest('.display');
+                    displayEl.classList.add('is-clearing');
+                    displayEl.addEventListener(
+                        'animationend',
+                        () => displayEl.classList.remove('is-clearing'),
+                        { once: true }
+                    );
                     break;
+                }
                 case 'delete':
                     calculator.delete();
                     break;
