@@ -467,6 +467,37 @@ body.light-theme .display {
     background-color: var(--btn-eq-active);
 }
 
+/* Consistent interaction feedback for every calculator button */
+.calculator button {
+    transition: background-color 0.15s ease, color 0.15s ease, transform 0.15s ease,
+        box-shadow 0.15s ease, filter 0.15s ease, opacity 0.15s ease;
+}
+
+.calculator button:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.06);
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14), var(--box-shadow-btn);
+}
+
+.calculator button:active,
+.calculator button.is-pressed {
+    transform: translateY(1px) scale(0.98);
+    filter: brightness(0.98);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .calculator button {
+        transition: none;
+    }
+
+    .calculator button:hover,
+    .calculator button:active,
+    .calculator button.is-pressed {
+        transform: none;
+    }
+}
+
 /* 7. Responsive Design */
 @media (max-width: 420px) {
     body {
