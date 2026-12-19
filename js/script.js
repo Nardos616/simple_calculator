@@ -26,6 +26,23 @@ class Calculator {
         this.overwrite = false;
     }
 
+    setError(message) {
+        this.isError = true;
+        this.expression = message;
+        this.previousEquation = '';
+        this.overwrite = false;
+    }
+
+    getActiveNumber() {
+        const match = this.expression.match(/([−-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?)$/);
+        if (!match) return null;
+
+        const value = Number(match[0].replace('−', '-'));
+        if (!Number.isFinite(value)) return null;
+
+        return { match, value };
+    }
+
     /* Deletes the most recent character or operator from the expression.*/
     delete() {
         if (this.isError) {
@@ -161,18 +178,24 @@ class Calculator {
         }
 
         if (paren === ')') {
-            if (this.expression === '0' || this.isError) return;
+            if (this.isError) return;
+            if (this.expression === '0') {
+                this.setError('Unmatched closing parenthesis.');
+                return;
+            }
 
             // Count open and closed parentheses to prevent unmatched closing parentheses
             const openCount = (this.expression.match(/\(/g) || []).length;
             const closeCount = (this.expression.match(/\)/g) || []).length;
 
             if (closeCount >= openCount) {
+                this.setError('Unmatched closing parenthesis.');
                 return;
             }
 
             // Prevent closing immediately after an operator or open parenthesis
             if (/[\s(√]$/.test(this.expression)) {
+                this.setError('Add a value before closing the parenthesis.');
                 return;
             }
 
@@ -229,12 +252,14 @@ class Calculator {
      * @param {string} fn - 'sin' | 'cos' | 'tan'
      */
     applyTrig(fn) {
-        if (this.isError || this.expression === '0') return;
+        if (this.isError) return;
+        const activeNumber = this.getActiveNumber();
+        if (!activeNumber) {
+            this.setError('Enter a valid number before using a trigonometric function.');
+            return;
+        }
 
-        const match = this.expression.match(/(-?\d+(\.\d+)?)$/);
-        if (!match) return;
-
-        const raw = parseFloat(match[0]);
+        const { match, value: raw } = activeNumber;
         const angle = this.angleMode === 'deg' ? raw * (Math.PI / 180) : raw;
 
         let result;
@@ -244,20 +269,23 @@ class Calculator {
             case 'sin': result = Math.sin(angle); break;
             case 'cos': result = Math.cos(angle); break;
             case 'tan':
-                // tan(90°), tan(270°) etc. — guard for near-undefined values
-                if (this.angleMode === 'deg' && Math.abs(Math.cos(angle)) < 1e-10) {
-                    this.isError = true;
-                    this.expression = 'Undefined';
-                    this.previousEquation = `${label} =`;
+                if (Math.abs(Math.cos(angle)) < 1e-10) {
+                    this.setError('Tangent is undefined for this angle.');
                     return;
                 }
                 result = Math.tan(angle);
                 break;
-            default: return;
+            default:
+                this.setError('Unsupported trigonometric function.');
+                return;
+        }
+
+        if (!Number.isFinite(result)) {
+            this.setError('The result is too large to calculate.');
+            return;
         }
 
         result = this.roundAccurate(result);
-        // Clean up floating-point noise very close to 0 (e.g. sin(180°) ≈ 1.22e-16)
         if (Math.abs(result) < 1e-10) result = 0;
 
         const prefix = this.expression.slice(0, match.index);
@@ -268,21 +296,25 @@ class Calculator {
 
     //Computes log base 10 of the current number.
     applyLog() {
-        if (this.isError || this.expression === '0') return;
+        if (this.isError) return;
+        const activeNumber = this.getActiveNumber();
+        if (!activeNumber) {
+            this.setError('Enter a valid number before using logarithm.');
+            return;
+        }
 
-        const match = this.expression.match(/(-?\d+(\.\d+)?)$/);
-        if (!match) return;
-
-        const x = parseFloat(match[0]);
+        const { match, value: x } = activeNumber;
 
         if (x <= 0) {
-            this.isError = true;
-            this.expression = 'Invalid input';
-            this.previousEquation = '';
+            this.setError('Logarithm requires a positive number.');
             return;
         }
 
         const result = this.roundAccurate(Math.log10(x));
+        if (!Number.isFinite(result)) {
+            this.setError('The logarithm result is outside the supported range.');
+            return;
+        }
         const prefix = this.expression.slice(0, match.index);
         this.expression = prefix + result.toString();
         this.previousEquation = `log(${x}) =`;
@@ -349,24 +381,22 @@ class Calculator {
 
     //Computes the factorial of the current numeric token (non-negative integers only).
     factorial() {
-        if (this.isError || this.expression === '0') return;
+        if (this.isError) return;
+        const activeNumber = this.getActiveNumber();
+        if (!activeNumber) {
+            this.setError('Enter a valid number before using factorial.');
+            return;
+        }
 
-        const match = this.expression.match(/(-?\d+(\.\d+)?)$/);
-        if (!match) return;
-
-        const n = parseFloat(match[0]);
+        const { match, value: n } = activeNumber;
 
         if (!Number.isInteger(n) || n < 0) {
-            this.isError = true;
-            this.expression = 'Invalid input';
-            this.previousEquation = '';
+            this.setError('Factorial requires a non-negative whole number.');
             return;
         }
 
         if (n > 170) {
-            this.isError = true;
-            this.expression = 'Overflow';
-            this.previousEquation = '';
+            this.setError('The factorial result is too large to calculate.');
             return;
         }
 
@@ -384,21 +414,26 @@ class Calculator {
     //Computes the reciprocal (1/x) of the current numeric token.
 
     reciprocal() {
-        if (this.isError || this.expression === '0') return;
-
-        const match = this.expression.match(/(-?\d+(\.\d+)?)$/);
-        if (!match) return;
-
-        const x = parseFloat(match[0]);
-
-        if (x === 0) {
-            this.isError = true;
-            this.expression = 'Cannot divide by zero';
-            this.previousEquation = '';
+        if (this.isError) return;
+        const activeNumber = this.getActiveNumber();
+        if (!activeNumber) {
+            this.setError('Enter a valid number before using reciprocal.');
             return;
         }
 
-        const result = this.roundAccurate(1 / x);
+        const { match, value: x } = activeNumber;
+
+        if (x === 0) {
+            this.setError('Cannot divide by zero.');
+            return;
+        }
+
+        const reciprocalResult = 1 / x;
+        if (!Number.isFinite(reciprocalResult)) {
+            this.setError('The reciprocal result is too large to calculate.');
+            return;
+        }
+        const result = this.roundAccurate(reciprocalResult);
         const prefix = this.expression.slice(0, match.index);
         this.expression = prefix + result.toString();
         this.previousEquation = `1/${x} =`;
@@ -410,28 +445,32 @@ class Calculator {
     toggleSign() {
         if (this.isError || this.expression === '0') return;
 
-        const match = this.expression.match(/(-?)((\d+(\.\d*)?)|(\.\d+))$/);
-        if (!match) return;
+        const activeNumber = this.getActiveNumber();
+        if (!activeNumber) return;
 
-        const isNegative = match[1] === '-';
-        const numPart = match[2];
-
-        let replacement = isNegative ? numPart : '-' + numPart;
+        const { match } = activeNumber;
+        const isNegative = /^[-−]/.test(match[0]);
+        const number = match[0].replace(/^[-−]/, '');
+        const replacement = isNegative ? number : `-${number}`;
         const prefix = this.expression.slice(0, match.index);
         this.expression = prefix + replacement;
     }
 
     //Computes percentage of the active number token.
     percentage() {
-        if (this.isError || this.expression === '0') return;
+        if (this.isError) return;
+        const activeNumber = this.getActiveNumber();
+        if (!activeNumber) {
+            this.setError('Enter a valid number before using percentage.');
+            return;
+        }
 
-        const match = this.expression.match(/(-?\d+(\.\d+)?)$/);
-        if (!match) return;
-
-        const currentVal = parseFloat(match[0]);
-        if (isNaN(currentVal)) return;
-
+        const { match, value: currentVal } = activeNumber;
         const percentVal = this.roundAccurate(currentVal / 100);
+        if (!Number.isFinite(percentVal)) {
+            this.setError('The percentage result is outside the supported range.');
+            return;
+        }
         const prefix = this.expression.slice(0, match.index);
         this.expression = prefix + percentVal.toString();
     }
@@ -442,7 +481,14 @@ class Calculator {
      * @returns {number} Normalized number rounded to safe precision
      */
     roundAccurate(num) {
+        if (!Number.isFinite(num)) {
+            throw new Error('The result is too large to calculate.');
+        }
         return parseFloat(Number(num).toPrecision(12));
+    }
+
+    isNumberToken(token) {
+        return /^-?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(token);
     }
 
     /**
@@ -454,83 +500,122 @@ class Calculator {
         const tokens = [];
         let i = 0;
         const len = expr.length;
+        const numberPattern = /^(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?/;
 
         while (i < len) {
             const ch = expr[i];
 
-            // Ignore whitespace
-            if (ch === ' ' || ch === '\t') {
+            if (/\s/.test(ch)) {
                 i++;
                 continue;
             }
 
-            // Square root symbol
+            const previousToken = tokens[tokens.length - 1];
+            const previousIsOperand = this.isNumberToken(previousToken) || previousToken === ')';
+
             if (ch === '√') {
-                if (tokens.length > 0) {
-                    const last = tokens[tokens.length - 1];
-                    if (/^[0-9.]+(\.[0-9]+)?$/.test(last) || last === ')') {
-                        tokens.push('×');
-                    }
-                }
+                if (previousIsOperand) tokens.push('×');
                 tokens.push('√');
                 i++;
                 continue;
             }
 
-            // Parentheses
             if (ch === '(' || ch === ')') {
-                if (ch === '(' && tokens.length > 0) {
-                    const last = tokens[tokens.length - 1];
-                    if (/^[0-9.]+(\.[0-9]+)?$/.test(last) || last === ')') {
-                        tokens.push('×');
-                    }
-                }
+                if (ch === '(' && previousIsOperand) tokens.push('×');
                 tokens.push(ch);
                 i++;
                 continue;
             }
 
-            // Operators: +, −, -, ×, *, ÷, /, ^, %
             if (['+', '−', '-', '×', '*', '÷', '/', '^', '%'].includes(ch)) {
                 const isMinus = (ch === '-' || ch === '−');
-                const prev = tokens.length > 0 ? tokens[tokens.length - 1] : null;
-                const isUnary = isMinus && (prev === null || prev === '(' || prev === '√' || ['+', '−', '-', '×', '*', '÷', '/', '^', '%'].includes(prev));
+                const isUnary = isMinus && (
+                    previousToken === undefined || previousToken === '(' || previousToken === '√' ||
+                    ['+', '−', '-', '×', '*', '÷', '/', '^', '%'].includes(previousToken)
+                );
 
                 if (isUnary) {
-                    let numStr = '-';
-                    i++;
-                    while (i < len && /[0-9.]/.test(expr[i])) {
-                        numStr += expr[i];
+                    const nextCharacter = expr[i + 1];
+                    if (nextCharacter === '(' || nextCharacter === '√') {
+                        tokens.push('-1', '×');
                         i++;
+                        continue;
                     }
-                    tokens.push(numStr);
+
+                    const numberMatch = expr.slice(i + 1).match(numberPattern);
+                    if (!numberMatch) {
+                        throw new Error('Incomplete expression. Enter a number after the minus sign.');
+                    }
+
+                    const number = `-${numberMatch[0]}`;
+                    if (!Number.isFinite(Number(number))) {
+                        throw new Error('A number in this expression is too large.');
+                    }
+                    tokens.push(number);
+                    i += numberMatch[0].length + 1;
                     continue;
                 }
 
-                const op = (ch === '*' ? '×' : (ch === '/' ? '÷' : (ch === '-' ? '−' : ch)));
+                const op = ch === '*' ? '×' : ch === '/' ? '÷' : ch === '-' ? '−' : ch;
                 tokens.push(op);
                 i++;
                 continue;
             }
 
-            // Numbers
             if (/[0-9.]/.test(ch)) {
-                let numStr = '';
-                while (i < len && /[0-9.]/.test(expr[i])) {
-                    numStr += expr[i];
-                    i++;
+                const numberMatch = expr.slice(i).match(numberPattern);
+                if (!numberMatch) {
+                    throw new Error('Invalid number. Check the decimal point.');
                 }
-                if (tokens.length > 0 && tokens[tokens.length - 1] === ')') {
-                    tokens.push('×');
+                const number = numberMatch[0];
+                if (!Number.isFinite(Number(number))) {
+                    throw new Error('A number in this expression is too large.');
                 }
-                tokens.push(numStr);
+                if (previousToken === ')') tokens.push('×');
+                tokens.push(number);
+                i += number.length;
                 continue;
             }
 
-            i++;
+            throw new Error('Invalid character in expression.');
         }
 
         return tokens;
+    }
+
+    validateTokens(tokens) {
+        if (tokens.length === 0) {
+            throw new Error('Enter a mathematical expression.');
+        }
+
+        let depth = 0;
+        let expectingOperand = true;
+
+        for (const token of tokens) {
+            if (this.isNumberToken(token)) {
+                if (!expectingOperand) throw new Error('Invalid expression. Check the operators.');
+                expectingOperand = false;
+            } else if (token === '(') {
+                if (!expectingOperand) throw new Error('Invalid expression. Check the operators.');
+                depth++;
+                expectingOperand = true;
+            } else if (token === ')') {
+                if (depth === 0) throw new Error('Unmatched closing parenthesis.');
+                if (expectingOperand) throw new Error('Add a value inside the parentheses.');
+                depth--;
+                expectingOperand = false;
+            } else if (token === '√') {
+                if (!expectingOperand) throw new Error('Invalid expression. Check the operators.');
+            } else if (['+', '−', '-', '×', '*', '÷', '/', '^', '%'].includes(token)) {
+                if (expectingOperand) throw new Error('Incomplete expression. Add a value before the operator.');
+                expectingOperand = true;
+            } else {
+                throw new Error('Invalid expression.');
+            }
+        }
+
+        if (depth > 0) throw new Error('Unclosed parenthesis. Add a closing parenthesis.');
+        if (expectingOperand) throw new Error('Incomplete expression. Add a value after the operator.');
     }
 
     /**
@@ -549,30 +634,41 @@ class Calculator {
     // Applies a binary arithmetic operator to two operands.
 
     applyBinary(op, b, a) {
+        if (!Number.isFinite(a) || !Number.isFinite(b)) {
+            throw new Error('Invalid expression. Check the operators and numbers.');
+        }
+
+        let result;
         switch (op) {
-            case '+': return a + b;
+            case '+': result = a + b; break;
             case '-':
-            case '−': return a - b;
+            case '−': result = a - b; break;
             case '×':
-            case '*': return a * b;
+            case '*':
+                result = a * b;
+                break;
             case '÷':
             case '/':
-                if (b === 0) throw new Error("Cannot divide by zero");
-                return a / b;
+                if (b === 0) throw new Error('Cannot divide by zero.');
+                result = a / b;
+                break;
             case '%':
-                if (b === 0) throw new Error("Cannot divide by zero");
-                return a % b;
+                if (b === 0) throw new Error('Cannot divide by zero.');
+                result = a % b;
+                break;
             case '^':
                 if (a < 0 && !Number.isInteger(b)) {
-                    throw new Error("Invalid input");
+                    throw new Error('A negative base requires a whole-number exponent.');
                 }
-                const powRes = Math.pow(a, b);
-                if (isNaN(powRes) || !isFinite(powRes)) {
-                    throw new Error("Invalid input");
-                }
-                return powRes;
-            default: return 0;
+                if (a === 0 && b < 0) throw new Error('Cannot divide by zero.');
+                result = Math.pow(a, b);
+                break;
+            default:
+                throw new Error('Invalid mathematical operator.');
         }
+
+        if (!Number.isFinite(result)) throw new Error('The result is too large to calculate.');
+        return result;
     }
 
     /**
@@ -582,18 +678,7 @@ class Calculator {
      */
     evaluateExpression(expr) {
         const tokens = this.tokenize(expr);
-        if (tokens.length === 0) return 0;
-
-        // Automatically close any unclosed parentheses
-        let openCount = 0;
-        tokens.forEach(t => {
-            if (t === '(') openCount++;
-            if (t === ')') openCount--;
-        });
-        while (openCount > 0) {
-            tokens.push(')');
-            openCount--;
-        }
+        this.validateTokens(tokens);
 
         const values = [];
         const ops = [];
@@ -601,9 +686,8 @@ class Calculator {
         for (let i = 0; i < tokens.length; i++) {
             const token = tokens[i];
 
-            // Number token
-            if (/^-?[0-9]+(\.[0-9]+)?$/.test(token)) {
-                values.push(parseFloat(token));
+            if (this.isNumberToken(token)) {
+                values.push(Number(token));
             } else if (token === '√' || token === '(') {
                 ops.push(token);
             } else if (token === ')') {
@@ -620,7 +704,7 @@ class Calculator {
                 if (ops.length > 0 && ops[ops.length - 1] === '√') {
                     ops.pop(); // Pop '√'
                     const v = values.pop();
-                    if (v < 0) throw new Error("Invalid input");
+                    if (v < 0) throw new Error('Square root requires a non-negative number.');
                     values.push(Math.sqrt(v));
                 }
             } else if (['+', '−', '-', '×', '*', '÷', '/', '^', '%'].includes(token)) {
@@ -628,7 +712,7 @@ class Calculator {
                     const op = ops.pop();
                     if (op === '√') {
                         const v = values.pop();
-                        if (v < 0) throw new Error("Invalid input");
+                        if (v < 0) throw new Error('Square root requires a non-negative number.');
                         values.push(Math.sqrt(v));
                     } else {
                         const b = values.pop();
@@ -644,7 +728,7 @@ class Calculator {
             const op = ops.pop();
             if (op === '√') {
                 const v = values.pop();
-                if (v < 0) throw new Error("Invalid input");
+                if (v < 0) throw new Error('Square root requires a non-negative number.');
                 values.push(Math.sqrt(v));
             } else {
                 const b = values.pop();
@@ -653,21 +737,23 @@ class Calculator {
             }
         }
 
-        if (values.length === 0) return 0;
+        if (values.length !== 1 || !Number.isFinite(values[0])) {
+            throw new Error('Invalid expression. Check the operators and numbers.');
+        }
         return this.roundAccurate(values[0]);
     }
 
     //Computes the current expression, stores history, and updates display.
     compute() {
-        if (this.isError || this.expression === '') return;
+        if (this.isError) return;
 
-        let cleanExpr = this.expression.trim();
-        if (/\s[+\-−×*÷/^%]$/.test(cleanExpr)) {
-            cleanExpr = cleanExpr.slice(0, -2).trim();
-        }
+        const cleanExpr = this.expression.trim();
 
         try {
             const result = this.evaluateExpression(cleanExpr);
+            if (!Number.isFinite(result)) {
+                throw new Error('The result is too large to calculate.');
+            }
 
             this.previousEquation = `${cleanExpr} =`;
             this.recordHistory(cleanExpr, result.toString());
@@ -676,9 +762,7 @@ class Calculator {
             this.expression = result.toString();
             this.overwrite = true;
         } catch (error) {
-            this.isError = true;
-            this.expression = error.message || 'Error';
-            this.previousEquation = '';
+            this.setError(error instanceof Error ? error.message : 'Unable to calculate this expression.');
         }
     }
 
