@@ -1240,6 +1240,29 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
+    // 6. Touch tooltips — tap a tooltip-wrap to show its tooltip; tap elsewhere to dismiss
+    const tooltipWraps = document.querySelectorAll('.tooltip-wrap');
+    tooltipWraps.forEach(wrap => {
+        wrap.addEventListener('touchstart', (e) => {
+            const isVisible = wrap.classList.contains('tooltip-visible');
+            // Dismiss any open tooltip first
+            tooltipWraps.forEach(w => w.classList.remove('tooltip-visible'));
+            // If it wasn't already open, show it briefly then auto-dismiss
+            if (!isVisible) {
+                wrap.classList.add('tooltip-visible');
+                setTimeout(() => wrap.classList.remove('tooltip-visible'), 2000);
+            }
+            // Let the touchstart fall through so the button still fires
+        }, { passive: true });
+    });
+
+    // Dismiss tooltips when tapping anywhere outside a tooltip-wrap
+    document.addEventListener('touchstart', (e) => {
+        if (!e.target.closest('.tooltip-wrap')) {
+            tooltipWraps.forEach(w => w.classList.remove('tooltip-visible'));
+        }
+    }, { passive: true });
+
     // Initial display render
     calculator.updateDisplay();
 });

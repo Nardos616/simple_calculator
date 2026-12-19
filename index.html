@@ -73,27 +73,48 @@
                     aria-label="Close parenthesis">)</button>
 
                 <!-- Row 2: Trig Functions + Angle Mode Toggle -->
-                <button type="button" class="btn btn-function btn-compact" data-action="sin"
-                    aria-label="Sine">sin</button>
-                <button type="button" class="btn btn-function btn-compact" data-action="cos"
-                    aria-label="Cosine">cos</button>
-                <button type="button" class="btn btn-function btn-compact" data-action="tan"
-                    aria-label="Tangent">tan</button>
+                <div class="tooltip-wrap" data-tooltip="sin — sine of angle">
+                    <button type="button" class="btn btn-function btn-compact" data-action="sin"
+                        aria-label="Sine">sin</button>
+                </div>
+                <div class="tooltip-wrap" data-tooltip="cos — cosine of angle">
+                    <button type="button" class="btn btn-function btn-compact" data-action="cos"
+                        aria-label="Cosine">cos</button>
+                </div>
+                <div class="tooltip-wrap" data-tooltip="tan — tangent of angle">
+                    <button type="button" class="btn btn-function btn-compact" data-action="tan"
+                        aria-label="Tangent">tan</button>
+                </div>
                 <button type="button" class="btn btn-function btn-compact btn-mode" id="angleModeBtn"
                     data-action="toggle-angle" aria-label="Toggle angle mode">DEG</button>
 
                 <!-- Row 3: Pi, Factorial, Reciprocal, Log -->
-                <button type="button" class="btn btn-function" data-action="pi" aria-label="Pi constant">π</button>
-                <button type="button" class="btn btn-function" data-action="factorial"
-                    aria-label="Factorial">n!</button>
-                <button type="button" class="btn btn-function btn-compact" data-action="reciprocal"
-                    aria-label="Reciprocal (1/x)">1/x</button>
-                <button type="button" class="btn btn-function btn-compact" data-action="log"
-                    aria-label="Logarithm base 10">log</button>
+                <div class="tooltip-wrap" data-tooltip="π ≈ 3.14159…">
+                    <button type="button" class="btn btn-function" data-action="pi"
+                        aria-label="Pi constant">π</button>
+                </div>
+                <div class="tooltip-wrap" data-tooltip="n! — product 1 × 2 × … × n">
+                    <button type="button" class="btn btn-function" data-action="factorial"
+                        aria-label="Factorial">n!</button>
+                </div>
+                <div class="tooltip-wrap" data-tooltip="1/x — reciprocal of x">
+                    <button type="button" class="btn btn-function btn-compact" data-action="reciprocal"
+                        aria-label="Reciprocal (1/x)">1/x</button>
+                </div>
+                <div class="tooltip-wrap" data-tooltip="log — logarithm base 10">
+                    <button type="button" class="btn btn-function btn-compact" data-action="log"
+                        aria-label="Logarithm base 10">log</button>
+                </div>
 
                 <!-- Row 4: Square Root, Power, Percent, Division -->
-                <button type="button" class="btn btn-function" data-action="sqrt" aria-label="Square root">√</button>
-                <button type="button" class="btn btn-operator" data-operation="^" aria-label="Power exponent">^</button>
+                <div class="tooltip-wrap" data-tooltip="√ — square root of x">
+                    <button type="button" class="btn btn-function" data-action="sqrt"
+                        aria-label="Square root">√</button>
+                </div>
+                <div class="tooltip-wrap" data-tooltip="xʸ — raise x to power y">
+                    <button type="button" class="btn btn-operator" data-operation="^"
+                        aria-label="Power exponent">^</button>
+                </div>
                 <button type="button" class="btn btn-function" data-action="percent" aria-label="Percentage">%</button>
                 <button type="button" class="btn btn-operator" data-operation="÷" aria-label="Divide">÷</button>
 
