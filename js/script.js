@@ -970,16 +970,27 @@ document.addEventListener('DOMContentLoaded', () => {
 
     window.addEventListener('keydown', (event) => {
         const { key } = event;
+        const target = event.target;
+
+        if (event.ctrlKey || event.metaKey || event.altKey ||
+            (target instanceof HTMLElement &&
+                (target.isContentEditable || target.matches('input, textarea, select')))) {
+            return;
+        }
+
+        if (key === 'Enter' && target instanceof HTMLElement &&
+            target.closest('button, [role="button"]')) {
+            return;
+        }
 
         // Prevent browser conflicts on calculator keys
-        if (['/', '*', '-', '+', 'Enter', '=', 'Backspace', 'Escape', '%', '(', ')', '^', '!'].includes(key)) {
+        if (['/', '*', '-', '+', 'Enter', '=', 'Backspace', 'Escape', 'Delete', '%', '(', ')', '^', '!'].includes(key)) {
             event.preventDefault();
         }
 
         // Close history drawer on Escape
         if (key === 'Escape' && historyPanel.classList.contains('is-open')) {
             toggleHistoryDrawer(false);
-            return;
         }
 
         // Power (^)
