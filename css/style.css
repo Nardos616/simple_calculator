@@ -52,8 +52,16 @@
     --history-item-hover: rgba(255, 255, 255, 0.06);
 }
 
-/* Light Theme Overrides */
+/* Focus ring colour token — defined once, overridden for light theme */
+:root {
+    --focus-ring: #7dd3fc;         /* sky-300: visible on dark slate, amber, and green */
+    --focus-ring-offset: #1e293b;  /* matches calculator surface for crisp gap effect */
+}
+
 body.light-theme {
+    --focus-ring: #2563eb;         /* blue-600: strong contrast on light surfaces */
+    --focus-ring-offset: #ffffff;
+}
     --bg-page: #e2e8f0;
     --bg-calculator: #ffffff;
     --bg-display: #f1f5f9;
@@ -171,7 +179,8 @@ body {
 }
 
 .icon-btn:focus-visible {
-    box-shadow: 0 0 0 2px var(--btn-op-bg);
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
 }
 
 /* 4. Calculation History Drawer */
@@ -344,7 +353,8 @@ body.light-theme .display {
 }
 
 .calculator .copy-result-btn:focus-visible {
-    box-shadow: 0 0 0 2px var(--btn-op-bg);
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
 }
 
 .copy-feedback {
@@ -386,7 +396,8 @@ body.light-theme .display {
     min-height: 48px;
     border-radius: var(--border-radius-btn);
     box-shadow: var(--box-shadow-btn);
-    transition: background-color 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease;
+    transition: background-color 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease,
+                outline-color 0.15s ease, outline-offset 0.15s ease;
     user-select: none;
     display: flex;
     align-items: center;
@@ -406,8 +417,13 @@ body.light-theme .display {
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
 }
 
+/* Keyboard focus ring — outline sits outside the button, never clipped by box-shadow */
 .btn:focus-visible {
-    box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.6);
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 3px;
+    /* Soft outer glow for depth; fallback first, then color-mix for browsers that support it */
+    box-shadow: var(--box-shadow-btn), 0 0 0 5px rgba(125, 211, 252, 0.2);
+    box-shadow: var(--box-shadow-btn), 0 0 0 5px color-mix(in srgb, var(--focus-ring) 20%, transparent);
 }
 
 /* Number Buttons */
@@ -513,7 +529,8 @@ body.light-theme .display {
 /* Consistent interaction feedback for every calculator button */
 .calculator button {
     transition: background-color 0.15s ease, color 0.15s ease, transform 0.15s ease,
-        box-shadow 0.15s ease, filter 0.15s ease, opacity 0.15s ease;
+        box-shadow 0.15s ease, filter 0.15s ease, opacity 0.15s ease,
+        outline-color 0.15s ease, outline-offset 0.15s ease;
 }
 
 .calculator button:hover {
@@ -542,6 +559,14 @@ body.light-theme .display {
     .calculator button:active,
     .calculator button.is-pressed {
         transform: none;
+    }
+
+    /* Focus ring still appears, just without the transition animation */
+    .btn:focus-visible,
+    .icon-btn:focus-visible,
+    .calculator .copy-result-btn:focus-visible {
+        outline-color: var(--focus-ring);
+        transition: none;
     }
 }
 
