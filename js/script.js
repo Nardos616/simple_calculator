@@ -882,7 +882,18 @@ document.addEventListener('DOMContentLoaded', () => {
     // 2. Render History List DOM
     function renderHistory(historyItems) {
         if (historyItems.length === 0) {
-            historyList.innerHTML = '<li class="history-empty">No calculations yet</li>';
+            historyList.innerHTML = `
+                <li class="history-empty">
+                    <svg class="history-empty-icon" viewBox="0 0 24 24" width="28" height="28" stroke="currentColor"
+                        stroke-width="1.75" fill="none" stroke-linecap="round" stroke-linejoin="round"
+                        aria-hidden="true">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <polyline points="12 6 12 12 16 14"></polyline>
+                    </svg>
+                    <p class="history-empty-title">No calculations yet</p>
+                    <p class="history-empty-subtitle">Your calculation history will appear here.</p>
+                </li>
+            `;
             return;
         }
 
