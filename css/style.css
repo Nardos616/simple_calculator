@@ -650,33 +650,230 @@ body.light-theme .tooltip-wrap::after {
 /* 8. Responsive Design */
 @media (max-width: 420px) {
     body {
+        min-height: 100vh;
+        min-height: 100dvh;
         padding: 8px;
     }
 
+    .calculator-wrapper {
+        max-width: 100%;
+    }
+
     .calculator {
-        padding: 16px;
+        padding: 14px;
         border-radius: 20px;
     }
 
+    .calculator-header {
+        margin-bottom: 10px;
+    }
+
+    .history-panel {
+        top: 52px;
+        left: 14px;
+        right: 14px;
+    }
+
+    .history-panel.is-open {
+        max-height: 250px;
+        padding: 12px;
+    }
+
     .display {
-        padding: 14px 16px;
-        min-height: 85px;
-        margin-bottom: 14px;
+        padding: 12px 14px;
+        min-height: 80px;
+        margin-bottom: 12px;
+        border-radius: 14px;
+    }
+
+    .previous-operand {
+        font-size: 0.85rem;
+        min-height: 20px;
     }
 
     .current-operand {
-        font-size: 1.9rem;
+        font-size: clamp(1.45rem, 7.5vw, 1.9rem);
+    }
+
+    .current-operand.error-state {
+        font-size: 1.2rem;
+    }
+
+    .copy-result-btn {
+        top: 8px;
+        left: 8px;
+        width: 28px;
+        height: 28px;
+    }
+
+    .copy-feedback {
+        top: 15px;
+        left: 40px;
+        font-size: 0.72rem;
+    }
+
+    .keypad {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    /* Prevent grid items from forcing horizontal overflow */
+    .keypad > * {
+        min-width: 0;
     }
 
     .btn {
         font-size: 1.15rem;
-        padding: 11px 0;
+        padding: 10px 4px;
         min-height: 44px;
         border-radius: 12px;
     }
 
-    :root {
-        --gap-keypad: 8px;
+    .btn-compact,
+    .btn-ans {
+        font-size: 0.92rem;
+    }
+
+    .btn-paren {
+        font-size: 1.2rem;
+    }
+
+    .btn-operator {
+        font-size: 1.25rem;
+    }
+
+    .btn-equals-wide {
+        font-size: 1.35rem;
+        padding: 10px 4px;
+    }
+
+    /* Keep tooltips within narrow viewport edges */
+    .tooltip-wrap::after {
+        white-space: normal;
+        width: max-content;
+        max-width: 140px;
+        text-align: center;
+        line-height: 1.25;
+        font-size: 0.68rem;
+        padding: 4px 7px;
+    }
+
+    .keypad > .tooltip-wrap:nth-child(4n + 1)::after {
+        left: 0;
+        transform: translateY(4px);
+    }
+
+    .keypad > .tooltip-wrap:nth-child(4n + 1):hover::after,
+    .keypad > .tooltip-wrap:nth-child(4n + 1):focus-within::after,
+    .keypad > .tooltip-wrap:nth-child(4n + 1).tooltip-visible::after {
+        transform: translateY(0);
+    }
+
+    .keypad > .tooltip-wrap:nth-child(4n)::after {
+        left: auto;
+        right: 0;
+        transform: translateY(4px);
+    }
+
+    .keypad > .tooltip-wrap:nth-child(4n):hover::after,
+    .keypad > .tooltip-wrap:nth-child(4n):focus-within::after,
+    .keypad > .tooltip-wrap:nth-child(4n).tooltip-visible::after {
+        transform: translateY(0);
+    }
+}
+
+/* Very small mobile screens (320px–360px) */
+@media (max-width: 360px) {
+    body {
+        padding: 6px;
+    }
+
+    .calculator {
+        padding: 10px;
+        border-radius: 18px;
+    }
+
+    .calculator-header {
+        margin-bottom: 8px;
+    }
+
+    .history-panel {
+        top: 46px;
+        left: 10px;
+        right: 10px;
+    }
+
+    .display {
+        padding: 10px 12px;
+        min-height: 74px;
+        margin-bottom: 10px;
+    }
+
+    .current-operand {
+        font-size: clamp(1.3rem, 7vw, 1.65rem);
+    }
+
+    .keypad {
+        gap: 6px;
+    }
+
+    .btn {
+        font-size: 1.05rem;
+        padding: 9px 2px;
+        min-height: 44px;
+        border-radius: 10px;
+    }
+
+    .btn-compact,
+    .btn-ans {
+        font-size: 0.85rem;
+    }
+
+    .btn-operator {
+        font-size: 1.15rem;
+    }
+
+    .btn-equals-wide {
+        font-size: 1.25rem;
+        padding: 9px 2px;
+    }
+}
+
+/* Shorter screens: keep all 9 rows visible without scrolling */
+@media (max-height: 700px) {
+    body {
+        padding: 6px;
+    }
+
+    .calculator {
+        padding: 12px;
+    }
+
+    .calculator-header {
+        margin-bottom: 8px;
+    }
+
+    .display {
+        padding: 10px 14px;
+        min-height: 72px;
+        margin-bottom: 10px;
+    }
+
+    .current-operand {
+        font-size: 1.7rem;
+    }
+
+    .keypad {
+        gap: 7px;
+    }
+
+    .btn {
+        padding: 8px 4px;
+        min-height: 42px;
+    }
+
+    .btn-equals-wide {
+        padding: 8px 4px;
     }
 }
 
@@ -686,7 +883,7 @@ body.light-theme .tooltip-wrap::after {
     }
 
     .calculator {
-        padding: 12px;
+        padding: 10px;
     }
 
     .calculator-header {
@@ -695,17 +892,31 @@ body.light-theme .tooltip-wrap::after {
 
     .display {
         padding: 8px 12px;
-        min-height: 65px;
+        min-height: 62px;
         margin-bottom: 8px;
     }
 
     .current-operand {
-        font-size: 1.6rem;
+        font-size: 1.55rem;
+    }
+
+    .keypad {
+        gap: 6px;
     }
 
     .btn {
-        padding: 8px 0;
+        padding: 6px 2px;
         min-height: 38px;
         font-size: 1.05rem;
+    }
+
+    .btn-compact,
+    .btn-ans {
+        font-size: 0.85rem;
+    }
+
+    .btn-equals-wide {
+        padding: 6px 2px;
+        font-size: 1.2rem;
     }
 }
