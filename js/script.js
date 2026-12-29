@@ -228,14 +228,16 @@ class Calculator {
             return;
         }
 
-        // Allow entering negative number after open parenthesis e.g. "(-"
-        if (this.expression.endsWith('(') && opSymbol === '−') {
-            this.expression += '−';
+        // Prevent binary operators immediately after '(' or '√(', allow unary minus
+        if ((this.expression.endsWith('(') || this.expression.endsWith('√('))) {
+            if (opSymbol === '−') {
+                this.expression += '−';
+            }
             return;
         }
 
-        // Prevent operators at the very start except minus
-        if (this.expression === '0' || this.expression === '') {
+        // Prevent operators at the very start or right after a standalone unary minus
+        if (this.expression === '0' || this.expression === '' || this.expression === '−') {
             if (opSymbol === '−') {
                 this.expression = '−';
                 return;
@@ -904,10 +906,16 @@ document.addEventListener('DOMContentLoaded', () => {
             li.tabIndex = 0;
             li.setAttribute('role', 'button');
             li.setAttribute('aria-label', `${item.equation} equals ${item.result}. Click to restore.`);
-            li.innerHTML = `
-                <span class="history-equation">${item.equation} =</span>
-                <span class="history-result">${calculator.formatForDisplay(item.result)}</span>
-            `;
+            const equationSpan = document.createElement('span');
+            equationSpan.className = 'history-equation';
+            equationSpan.textContent = `${item.equation} =`;
+
+            const resultSpan = document.createElement('span');
+            resultSpan.className = 'history-result';
+            resultSpan.textContent = calculator.formatForDisplay(item.result);
+
+            li.appendChild(equationSpan);
+            li.appendChild(resultSpan);
 
             // Clicking a history entry loads its result into the calculator
             li.addEventListener('click', () => {
@@ -938,6 +946,7 @@ document.addEventListener('DOMContentLoaded', () => {
             historyPanel.classList.remove('is-open');
             historyPanel.setAttribute('aria-hidden', 'true');
         }
+        historyToggleBtn.setAttribute('aria-expanded', String(isOpen));
     }
 
     historyToggleBtn.addEventListener('click', () => toggleHistoryDrawer());
@@ -992,23 +1001,26 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
+    function triggerClearAnimation() {
+        const displayEl = currentOperandElement.closest('.display');
+        if (!displayEl) return;
+        displayEl.classList.add('is-clearing');
+        displayEl.addEventListener(
+            'animationend',
+            () => displayEl.classList.remove('is-clearing'),
+            { once: true }
+        );
+    }
+
     const actionButtons = document.querySelectorAll('[data-action]');
     actionButtons.forEach(button => {
         button.addEventListener('click', () => {
             const action = button.getAttribute('data-action');
             switch (action) {
-                case 'clear': {
+                case 'clear':
                     calculator.clear();
-                    // Trigger the clear animation; remove the class once it finishes
-                    const displayEl = currentOperandElement.closest('.display');
-                    displayEl.classList.add('is-clearing');
-                    displayEl.addEventListener(
-                        'animationend',
-                        () => displayEl.classList.remove('is-clearing'),
-                        { once: true }
-                    );
+                    triggerClearAnimation();
                     break;
-                }
                 case 'delete':
                     calculator.delete();
                     break;
@@ -1254,6 +1266,7 @@ document.addEventListener('DOMContentLoaded', () => {
         // Clear (Escape or Delete)
         if (key === 'Escape' || key === 'Delete') {
             calculator.clear();
+            triggerClearAnimation();
             calculator.updateDisplay();
             triggerButtonFeedback(document.querySelector('[data-action="clear"]'));
             return;
