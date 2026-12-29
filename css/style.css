@@ -61,7 +61,6 @@
 body.light-theme {
     --focus-ring: #2563eb;         /* blue-600: strong contrast on light surfaces */
     --focus-ring-offset: #ffffff;
-}
     --bg-page: #e2e8f0;
     --bg-calculator: #ffffff;
     --bg-display: #f1f5f9;
@@ -105,6 +104,7 @@ body.light-theme {
 
 body {
     min-height: 100vh;
+    overflow-x: hidden;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -695,6 +695,25 @@ body.light-theme .tooltip-wrap::after {
 }
 
 /* 8. Responsive Design */
+/* Tablet screens */
+@media (min-width: 600px) and (max-width: 1024px) {
+    .calculator-wrapper {
+        max-width: 420px;
+    }
+
+    .calculator {
+        padding: 26px;
+    }
+
+    .history-panel.is-open {
+        max-height: 320px;
+    }
+
+    .history-list {
+        max-height: 240px;
+    }
+}
+
 @media (max-width: 420px) {
     body {
         min-height: 100vh;
@@ -900,6 +919,21 @@ body.light-theme .tooltip-wrap::after {
         margin-bottom: 8px;
     }
 
+    .history-panel {
+        top: 50px;
+        left: 12px;
+        right: 12px;
+    }
+
+    .history-panel.is-open {
+        max-height: 230px;
+        padding: 12px;
+    }
+
+    .history-list {
+        max-height: 160px;
+    }
+
     .display {
         padding: 10px 14px;
         min-height: 72px;
@@ -935,6 +969,21 @@ body.light-theme .tooltip-wrap::after {
 
     .calculator-header {
         margin-bottom: 6px;
+    }
+
+    .history-panel {
+        top: 44px;
+        left: 10px;
+        right: 10px;
+    }
+
+    .history-panel.is-open {
+        max-height: 190px;
+        padding: 10px;
+    }
+
+    .history-list {
+        max-height: 125px;
     }
 
     .display {
