@@ -883,6 +883,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // 2. Render History List DOM
     function renderHistory(historyItems) {
+        clearHistoryBtn.disabled = historyItems.length === 0;
+
         if (historyItems.length === 0) {
             historyList.innerHTML = `
                 <li class="history-empty">
