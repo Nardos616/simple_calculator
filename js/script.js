@@ -11,6 +11,8 @@ class Calculator {
         this.history = [];
         this.angleMode = 'deg'; // 'deg' | 'rad'
         this.lastAnswer = null; // stores the most recent successful result
+        this.memory = 0; // stores calculator memory value
+        this.hasMemory = false;
         this.clear();
     }
 
@@ -454,6 +456,51 @@ class Calculator {
         }
 
         this.expression += ans;
+    }
+
+    // Clears the stored memory value.
+    memoryClear() {
+        this.memory = 0;
+        this.hasMemory = false;
+    }
+
+    // Recalls the stored memory value into the display/expression.
+    memoryRecall() {
+        if (this.isError) {
+            this.clear();
+        }
+
+        const memStr = this.memory.toString();
+
+        if (this.overwrite || this.expression === '0') {
+            this.expression = memStr;
+            this.overwrite = false;
+            return;
+        }
+
+        // Implicit multiplication if preceded by a number or closing paren
+        if (/[0-9.)]$/.test(this.expression)) {
+            this.expression += ' × ' + memStr;
+            return;
+        }
+
+        this.expression += memStr;
+    }
+
+    // Adds (+1) or subtracts (-1) the active number with stored memory.
+    memoryUpdate(direction) {
+        if (this.isError) return { ok: false, message: 'Enter a valid number first.' };
+        const activeNumber = this.getActiveNumber();
+        if (!activeNumber) return { ok: false, message: 'Enter a valid number first.' };
+
+        const rawValue = this.memory + direction * activeNumber.value;
+        if (!Number.isFinite(rawValue)) {
+            return { ok: false, message: 'Memory value is too large.' };
+        }
+
+        this.memory = this.roundAccurate(rawValue);
+        this.hasMemory = true;
+        return { ok: true, value: this.memory };
     }
 
     //Computes the factorial of the current numeric token (non-negative integers only).
@@ -919,6 +966,16 @@ document.addEventListener('DOMContentLoaded', () => {
     const themeIcon = document.getElementById('themeIcon');
     const copyResultBtn = document.getElementById('copyResultBtn');
     const copyFeedback = document.getElementById('copyFeedback');
+    const memoryIndicator = document.getElementById('memoryIndicator');
+
+    function updateMemoryIndicator() {
+        memoryIndicator.hidden = !calculator.hasMemory;
+        if (calculator.hasMemory) {
+            memoryIndicator.title = `Memory: ${calculator.formatForDisplay(calculator.memory.toString())}`;
+        } else {
+            memoryIndicator.removeAttribute('title');
+        }
+    }
 
     // 1. Initialize Calculator Instance with History Callback
     const calculator = new Calculator(previousOperandElement, currentOperandElement, renderHistory);
@@ -1159,6 +1216,35 @@ document.addEventListener('DOMContentLoaded', () => {
                 case 'ans':
                     calculator.insertAns();
                     break;
+                case 'memory-clear':
+                    calculator.memoryClear();
+                    updateMemoryIndicator();
+                    showCopyFeedback('Memory cleared');
+                    break;
+                case 'memory-recall':
+                    calculator.memoryRecall();
+                    showCopyFeedback(`M: ${calculator.formatForDisplay(calculator.memory.toString())}`);
+                    break;
+                case 'memory-add': {
+                    const result = calculator.memoryUpdate(1);
+                    if (result.ok) {
+                        updateMemoryIndicator();
+                        showCopyFeedback(`M: ${calculator.formatForDisplay(result.value.toString())}`);
+                    } else {
+                        showCopyFeedback(result.message, true);
+                    }
+                    break;
+                }
+                case 'memory-subtract': {
+                    const result = calculator.memoryUpdate(-1);
+                    if (result.ok) {
+                        updateMemoryIndicator();
+                        showCopyFeedback(`M: ${calculator.formatForDisplay(result.value.toString())}`);
+                    } else {
+                        showCopyFeedback(result.message, true);
+                    }
+                    break;
+                }
             }
             calculator.updateDisplay();
         });
