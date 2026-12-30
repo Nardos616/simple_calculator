@@ -319,6 +319,85 @@ class Calculator {
         this.overwrite = true;
     }
 
+    // Computes natural logarithm (base e) of the current number.
+    applyLn() {
+        if (this.isError) return;
+        const activeNumber = this.getActiveNumber();
+        if (!activeNumber) {
+            this.setError('Enter a valid number before using natural logarithm.');
+            return;
+        }
+
+        const { match, value: x } = activeNumber;
+
+        if (x <= 0) {
+            this.setError('Natural logarithm requires a positive number.');
+            return;
+        }
+
+        const result = this.roundAccurate(Math.log(x));
+        if (!Number.isFinite(result)) {
+            this.setError('The logarithm result is outside the supported range.');
+            return;
+        }
+        const prefix = this.expression.slice(0, match.index);
+        this.expression = prefix + result.toString();
+        this.previousEquation = `ln(${x}) =`;
+        this.overwrite = true;
+    }
+
+    // Computes square (x²) or cube (x³) of the current number.
+    applyPower(exponent) {
+        if (this.isError) return;
+        const activeNumber = this.getActiveNumber();
+        if (!activeNumber) {
+            this.setError('Enter a valid number before raising to a power.');
+            return;
+        }
+
+        const { match, value: x } = activeNumber;
+        const rawResult = Math.pow(x, exponent);
+        if (!Number.isFinite(rawResult)) {
+            this.setError('The result is too large to calculate.');
+            return;
+        }
+
+        const result = this.roundAccurate(rawResult);
+        const symbol = exponent === 2 ? '²' : exponent === 3 ? '³' : `^${exponent}`;
+        const prefix = this.expression.slice(0, match.index);
+        this.expression = prefix + result.toString();
+        this.previousEquation = `${x}${symbol} =`;
+        this.overwrite = true;
+    }
+
+    // Inserts Euler's constant e (≈ 2.718281828459045).
+    appendEuler() {
+        if (this.isError) {
+            this.clear();
+        }
+
+        const eStr = Math.E.toString();
+
+        if (this.overwrite) {
+            this.expression = eStr;
+            this.overwrite = false;
+            return;
+        }
+
+        if (this.expression === '0') {
+            this.expression = eStr;
+            return;
+        }
+
+        // Implicit multiplication: if preceded by a number or closing paren, insert ' × e'
+        if (/[0-9.)]$/.test(this.expression)) {
+            this.expression += ' × ' + eStr;
+            return;
+        }
+
+        this.expression += eStr;
+    }
+
     //Toggles between degree and radian angle mode for trig functions.
 
     toggleAngleMode() {
@@ -1044,6 +1123,18 @@ document.addEventListener('DOMContentLoaded', () => {
                     break;
                 case 'log':
                     calculator.applyLog();
+                    break;
+                case 'ln':
+                    calculator.applyLn();
+                    break;
+                case 'euler':
+                    calculator.appendEuler();
+                    break;
+                case 'square':
+                    calculator.applyPower(2);
+                    break;
+                case 'cube':
+                    calculator.applyPower(3);
                     break;
                 case 'toggle-angle':
                     calculator.toggleAngleMode();
