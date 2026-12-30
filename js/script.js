@@ -1,7 +1,3 @@
-/**
- * Modern Vanilla JavaScript Calculator
- */
-
 class Calculator {
     /**
      * @param {HTMLElement} previousOperandElement - DOM element displaying previous equation / status
