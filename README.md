@@ -16,7 +16,6 @@ This application supports **Square Roots (`√`)**, **Power Exponentiation (`^`)
 - **Dual-Line Display**: Shows the active calculation history and full expression above the current result.
 - **Accessible & Tactile**: Smooth hover and active press animations for mouse clicks and keyboard typing, with complete screen-reader ARIA annotations.
 
----
 
 ## 🚀 Features & Mathematics
 
@@ -40,7 +39,6 @@ This application supports **Square Roots (`√`)**, **Power Exponentiation (`^`)
 9. **Division by Zero Protection**: Gracefully informs the user with `"Cannot divide by zero"` in red instead of crashing.
 10. **Localized Number Formatting**: Large numbers display with thousand separators (commas) while preserving decimals.
 
----
 
 ## ⌨️ Complete Keyboard Shortcuts
 
@@ -61,7 +59,6 @@ This application supports **Square Roots (`√`)**, **Power Exponentiation (`^`)
 | `Backspace` | Delete (`DEL`) | Removes last character or operator |
 | `Escape` or `Delete` | All Clear (`AC`) | Resets calculator / closes history drawer |
 
----
 
 ## 📁 File Structure
 
@@ -76,7 +73,6 @@ js_project/
 └── README.md          # Comprehensive documentation and instructions
 ```
 
----
 
 ## 🛠️ How Square Root & Power Precedence Work Under the Hood
 
@@ -104,7 +100,6 @@ When evaluating `√(3 ^ 2 + 4 ^ 2)`:
 - `9 + 16 = 25`.
 - `√(25) = 5`.
 
----
 
 ## 🏃 How to Run the Application
 
