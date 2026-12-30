@@ -66,12 +66,31 @@
                     </svg>
                 </button>
                 <span class="copy-feedback" id="copyFeedback" role="status" aria-live="polite"></span>
+                <span class="memory-indicator" id="memoryIndicator" aria-label="Memory stored" hidden>M</span>
                 <div class="previous-operand" id="previousOperand" data-previous-operand></div>
                 <div class="current-operand" id="currentOperand" data-current-operand>0</div>
             </div>
 
-            <!-- Keypad: 8-Row Grid -->
+            <!-- Keypad: Four-Column Grid -->
             <div class="keypad">
+                <!-- Memory Row: MC, MR, M+, M- -->
+                <div class="tooltip-wrap" data-tooltip="MC — clear stored memory">
+                    <button type="button" class="btn btn-function btn-compact" data-action="memory-clear"
+                        aria-label="Memory clear">MC</button>
+                </div>
+                <div class="tooltip-wrap" data-tooltip="MR — recall stored memory">
+                    <button type="button" class="btn btn-function btn-compact" data-action="memory-recall"
+                        aria-label="Memory recall">MR</button>
+                </div>
+                <div class="tooltip-wrap" data-tooltip="M+ — add to memory">
+                    <button type="button" class="btn btn-function btn-compact" data-action="memory-add"
+                        aria-label="Memory add">M+</button>
+                </div>
+                <div class="tooltip-wrap" data-tooltip="M- — subtract from memory">
+                    <button type="button" class="btn btn-function btn-compact" data-action="memory-subtract"
+                        aria-label="Memory subtract">M-</button>
+                </div>
+
                 <!-- Row 1: Clear, Delete, Parentheses -->
                 <button type="button" class="btn btn-function" data-action="clear" aria-label="Clear all">AC</button>
                 <button type="button" class="btn btn-function" data-action="delete"
